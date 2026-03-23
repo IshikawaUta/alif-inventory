@@ -18,10 +18,15 @@ sudo apt-get install -y ruby-full build-essential zlib1g-dev
 echo "\n[3/5] Menginstal MariaDB Server dsn Development Headers..."
 sudo apt-get install -y mariadb-server libmariadb-dev libmariadb-dev-compat
 
-# 4. Memastikan MariaDB berjalan
-echo "\n[4/5] Memastikan layanan MariaDB berjalan..."
+# 4. Memastikan MariaDB berjalan & Berikan Akses Database
+echo "\n[4/5] Mengatur Hak Akses Database (User: inventory_user)..." # sesuaikan user
 sudo systemctl start mariadb
 sudo systemctl enable mariadb
+
+# Perintah untuk membuat user dan memberikan akses penuh
+sudo mysql -e "CREATE USER IF NOT EXISTS 'inventory_user'@'localhost' IDENTIFIED BY '110705';" # sesuaikan user dan password
+sudo mysql -e "GRANT ALL PRIVILEGES ON *.* TO 'inventory_user'@'localhost' WITH GRANT OPTION;" # sesuaikan user
+sudo mysql -e "FLUSH PRIVILEGES;"
 
 # 5. Instal Bundler (Global)
 echo "\n[5/5] Menginstal Bundler..."

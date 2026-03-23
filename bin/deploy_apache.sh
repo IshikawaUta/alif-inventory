@@ -11,13 +11,25 @@ USER=$(whoami)
 
 echo "== Memulai Konfigurasi Deployment Apache =="
 
-# 1. Pastikan Apache terinstal
-echo "\n[1/5] Memeriksa Apache2..."
+# 1. Pastikan Apache & PHP terinstal
+echo "\n[1/5] Memeriksa Apache2 & PHP..."
 sudo apt-get update
-sudo apt-get install -y apache2
+sudo apt-get install -y apache2 php php-mysql php-mbstring php-zip php-gd php-json php-curl
 
-# 2. Aktifkan modul proxy Apache
-echo "\n[2/5] Mengaktifkan modul Proxy Apache..."
+# 2. Instal phpMyAdmin (Non-interaktif)
+echo "\n[2/5] Menginstal phpMyAdmin..."
+echo "phpmyadmin phpmyadmin/dbconfig-install boolean true" | sudo debconf-set-selections
+echo "phpmyadmin phpmyadmin/reconfigure-webconfig multiselect apache2" | sudo debconf-set-selections
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y phpmyadmin
+
+# Aktifkan konfigurasi phpMyAdmin di Apache
+if [ -f /etc/phpmyadmin/apache.conf ]; then
+    sudo ln -sf /etc/phpmyadmin/apache.conf /etc/apache2/conf-available/phpmyadmin.conf
+    sudo a2enconf phpmyadmin
+fi
+
+# 3. Aktifkan modul proxy Apache
+echo "\n[3/5] Mengaktifkan modul Proxy Apache & PHP..."
 sudo a2enmod proxy
 sudo a2enmod proxy_http
 sudo systemctl restart apache2
@@ -29,6 +41,9 @@ sudo bash -c "cat > $VHOST_CONF <<EOF
 <VirtualHost *:80>
     ServerName $DOMAIN
     
+    ProxyPass /phpmyadmin !
+    ProxyPass /phpmyadmin/ !
+
     ProxyPreserveHost On
     ProxyPass / http://127.0.0.1:$PORT/
     ProxyPassReverse / http://127.0.0.1:$PORT/
@@ -54,9 +69,9 @@ After=network.target mysql.service
 Type=simple
 User=$USER
 WorkingDirectory=$APP_DIR
-ExecStart=/usr/bin/bundle exec eksa-server
+ExecStart=/usr/local/bin/bundle exec eksa-server
 Restart=always
-Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin
 Environment=BUNDLE_GEMFILE=$APP_DIR/Gemfile
 
 [Install]
