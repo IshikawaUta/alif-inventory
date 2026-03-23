@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= @title || 'Inventory Management' %></title>
+    <link rel="icon" href="https://img.icons8.com/?size=100&id=44816&format=png&color=000000" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+    <nav class="glass sticky top-0 z-50 px-6 py-4 mb-8">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i data-lucide="package" class="text-blue-600 w-8 h-8"></i>
+                <span class="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+                    Alif Inventory
+                </span>
+            </div>
+            <% if @session[:user_id] %>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="/dashboard" class="text-sm font-semibold text-slate-600 hover:text-blue-600 transition flex items-center">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 mr-1.5"></i> Dashboard
+                </a>
+                <a href="/transactions/new" class="text-sm font-semibold text-slate-600 hover:text-blue-600 transition flex items-center">
+                    <i data-lucide="arrow-up-down" class="w-4 h-4 mr-1.5"></i> Input Stok
+                </a>
+                <a href="/transactions/history" class="text-sm font-semibold text-slate-600 hover:text-blue-600 transition flex items-center">
+                    <i data-lucide="history" class="w-4 h-4 mr-1.5"></i> Riwayat
+                </a>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <span class="text-sm font-medium text-slate-500 flex items-center bg-slate-100 px-3 py-1.5 rounded-full">
+                    <i data-lucide="user" class="w-3.5 h-3.5 mr-2"></i>
+                    <%= @session[:username] %>
+                </span>
+                <a href="/logout" class="text-sm font-semibold text-red-500 hover:text-red-700 transition flex items-center">
+                    <i data-lucide="log-out" class="w-4 h-4 mr-1"></i>
+                    Keluar
+                </a>
+            </div>
+            <% end %>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 pb-12">
+        <%= @content %>
+    </main>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

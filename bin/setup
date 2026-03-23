@@ -1,0 +1,32 @@
+#!/usr/bin/env ruby
+require 'fileutils'
+
+# path ke root aplikasi
+APP_ROOT = File.expand_path('..', __dir__)
+
+def system!(*args)
+  system(*args) || abort("\n== Perintah gagal: #{args.join(' ')} ==")
+end
+
+FileUtils.chdir APP_ROOT do
+  puts '== Menginstal dependensi =='
+  system! 'gem install bundler -v 4.0.4 --conservative'
+  system('bundle check') || system!('bundle _4.0.4_ install')
+
+  puts "\n== Menyiapkan file .env =="
+  unless File.exist?('.env')
+    FileUtils.cp '.env.example', '.env'
+    puts "--> File .env berhasil dibuat dari .env.example."
+    puts "--> JANGAN LUPA: Sesuaikan kredensial database di file .env!"
+  else
+    puts "--> File .env sudah ada, melewati langkah ini."
+  end
+
+  puts "\n== Inisialisasi Database & Seed Data =="
+  system! 'ruby db/seed.rb'
+
+  puts "\n== Setup Selesai! =="
+  puts "\nUntuk menjalankan server, gunakan perintah:"
+  puts "  bundle exec eksa-server"
+  puts "\nBuka browser di: http://localhost:3000"
+end

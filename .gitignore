@@ -1,0 +1,26 @@
+# Kenyataannya (Environment)
+.env
+.env.local
+
+# Ruby / Bundler
+*.gem
+*.rbc
+/benchmarks/
+/coverage/
+/doc/
+/lib/bundler/man/
+/pkg/
+/spec/reports/
+/tmp/
+/vendor/bundle
+/vendor/cache/
+/.bundle/
+/.ruby-lsp/
+
+# Sistem / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Logs
+*.log

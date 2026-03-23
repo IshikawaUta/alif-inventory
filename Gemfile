@@ -1,0 +1,11 @@
+source 'https://rubygems.org'
+
+gem 'rack', '~> 3.1'
+gem 'rack-session'
+gem 'rackup'
+gem 'mysql2'
+gem 'bcrypt'
+gem 'dotenv'
+gem 'erubi'
+gem 'logger'
+gem 'eksa-server'

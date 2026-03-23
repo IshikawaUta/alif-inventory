@@ -1,0 +1,86 @@
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div>
+        <h2 class="text-3xl font-bold text-slate-900 tracking-tight">Dashboard Inventory</h2>
+        <p class="text-slate-500 mt-1">Kelola stok barang Anda dengan mudah</p>
+    </div>
+    <a href="/items/add" class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition shadow-lg shadow-blue-500/20 transform hover:-translate-y-0.5 active:scale-95">
+        <i data-lucide="plus" class="w-5 h-5 mr-2"></i>
+        Tambah Barang
+    </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="glass-card p-6 rounded-2xl">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-slate-500 font-medium text-sm">Total Barang</span>
+            <div class="p-2 bg-blue-100 rounded-lg"><i data-lucide="box" class="text-blue-600 w-5 h-5"></i></div>
+        </div>
+        <div class="text-3xl font-bold text-slate-900"><%= @items.count %></div>
+    </div>
+    <div class="glass-card p-6 rounded-2xl">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-slate-500 font-medium text-sm">Total Stok</span>
+            <div class="p-2 bg-indigo-100 rounded-lg"><i data-lucide="database" class="text-indigo-600 w-5 h-5"></i></div>
+        </div>
+        <div class="text-3xl font-bold text-slate-900"><%= @items.sum(&:quantity) %></div>
+    </div>
+    <div class="glass-card p-6 rounded-2xl">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-slate-500 font-medium text-sm">Nilai Asset</span>
+            <div class="p-2 bg-emerald-100 rounded-lg"><i data-lucide="dollar-sign" class="text-emerald-600 w-5 h-5"></i></div>
+        </div>
+        <div class="text-3xl font-bold text-slate-900">
+            Rp <%= format_money(@items.sum { |i| i.price * i.quantity }) %>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card rounded-2xl overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-slate-50/50 border-b border-slate-200">
+                    <th class="px-6 py-4 font-semibold text-slate-600 text-sm">Nama Barang</th>
+                    <th class="px-6 py-4 font-semibold text-slate-600 text-sm">Deskripsi</th>
+                    <th class="px-6 py-4 font-semibold text-slate-600 text-sm">Kuantitas</th>
+                    <th class="px-6 py-4 font-semibold text-slate-600 text-sm">Harga</th>
+                    <th class="px-6 py-4 font-semibold text-slate-600 text-sm text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                <% if @items.empty? %>
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+                        <i data-lucide="inbox" class="mx-auto w-12 h-12 mb-2 opacity-20"></i>
+                        Belum ada barang tersedia
+                    </td>
+                </tr>
+                <% end %>
+                <% @items.each do |item| %>
+                <tr class="hover:bg-white/40 transition">
+                    <td class="px-6 py-4 font-medium text-slate-900"><%= item.name %></td>
+                    <td class="px-6 py-4 text-slate-500 text-sm max-w-xs truncate"><%= item.description %></td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-bold">
+                            <%= item.quantity %> pcs
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 font-medium text-slate-900 text-sm">
+                        Rp <%= format_money(item.price) %>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end space-x-2">
+                            <a href="/items/edit/<%= item.id %>" class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">
+                                <i data-lucide="edit-3" class="w-5 h-5"></i>
+                            </a>
+                            <a href="/items/delete/<%= item.id %>" onclick="return confirm('Hapus barang ini?')" class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                <% end %>
+            </tbody>
+        </table>
+    </div>
+</div>
