@@ -14,9 +14,14 @@ class Transaction
     @created_at = attributes['created_at']
   end
 
-  def self.all(filters = {})
+  def self.all(filters = {}, limit: nil, offset: nil)
     sql = "SELECT t.*, i.name as item_name FROM transactions t JOIN items i ON t.item_id = i.id WHERE 1=1"
     params = []
+
+    if filters[:search] && !filters[:search].empty?
+      sql += " AND i.name LIKE ?"
+      params << "%#{filters[:search]}%"
+    end
 
     if filters[:year] && !filters[:year].empty?
       sql += " AND YEAR(t.transaction_date) = ?"
@@ -35,8 +40,46 @@ class Transaction
 
     sql += " ORDER BY t.transaction_date DESC, t.created_at DESC"
     
+    if limit
+      sql += " LIMIT ?"
+      params << limit
+    end
+
+    if offset
+      sql += " OFFSET ?"
+      params << offset
+    end
+    
     results = Database.query(sql, params)
     results.map { |row| new(row) }
+  end
+
+  def self.count_all(filters = {})
+    sql = "SELECT COUNT(*) as total FROM transactions t JOIN items i ON t.item_id = i.id WHERE 1=1"
+    params = []
+
+    if filters[:search] && !filters[:search].empty?
+      sql += " AND i.name LIKE ?"
+      params << "%#{filters[:search]}%"
+    end
+
+    if filters[:year] && !filters[:year].empty?
+      sql += " AND YEAR(t.transaction_date) = ?"
+      params << filters[:year]
+    end
+
+    if filters[:month] && !filters[:month].empty?
+      sql += " AND MONTH(t.transaction_date) = ?"
+      params << filters[:month]
+    end
+
+    if filters[:day] && !filters[:day].empty?
+      sql += " AND DAY(t.transaction_date) = ?"
+      params << filters[:day]
+    end
+    
+    results = Database.query(sql, params)
+    results.first['total']
   end
 
   def self.create_many(items_data, common_params)

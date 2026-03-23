@@ -32,6 +32,27 @@
                 <% end %>
             </select>
         </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Cari Barang</label>
+            <div class="relative group">
+                <input type="text" name="q" value="<%= @search_query %>" placeholder="Nama barang..." 
+                    class="w-full pl-10 pr-10 py-2 bg-white/50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition text-sm">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                <% if @search_query && !@search_query.empty? %>
+                <% 
+                   reset_params = []
+                   reset_params << "year=#{@filters[:year]}" if @filters[:year] && !@filters[:year].empty?
+                   reset_params << "month=#{@filters[:month]}" if @filters[:month] && !@filters[:month].empty?
+                   reset_params << "day=#{@filters[:day]}" if @filters[:day] && !@filters[:day].empty?
+                   reset_url = "/transactions/history"
+                   reset_url += "?" + reset_params.join("&") unless reset_params.empty?
+                %>
+                <a href="<%= reset_url %>" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </a>
+                <% end %>
+            </div>
+        </div>
         <button type="submit" class="py-2.5 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition">
             Filter Data
         </button>
@@ -88,4 +109,38 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Pagination -->
+    <% if @total_pages > 1 %>
+    <div class="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
+        <div class="text-sm text-slate-500">
+            Halaman <span class="font-bold text-slate-900"><%= @current_page %></span> dari <span class="font-bold text-slate-900"><%= @total_pages %></span>
+        </div>
+        <div class="flex space-x-2">
+            <% 
+               query_params = []
+               query_params << "year=#{@filters[:year]}" if @filters[:year] && !@filters[:year].empty?
+               query_params << "month=#{@filters[:month]}" if @filters[:month] && !@filters[:month].empty?
+               query_params << "day=#{@filters[:day]}" if @filters[:day] && !@filters[:day].empty?
+               query_params << "q=#{@search_query}" if @search_query && !@search_query.empty?
+               base_url = "/transactions/history?" + query_params.join("&")
+               base_url += (query_params.empty? ? "page=" : "&page=")
+            %>
+            
+            <% if @current_page > 1 %>
+            <a href="<%= base_url %><%= @current_page - 1 %>" 
+                class="p-2 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 transition">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </a>
+            <% end %>
+            
+            <% if @current_page < @total_pages %>
+            <a href="<%= base_url %><%= @current_page + 1 %>" 
+                class="p-2 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 transition">
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </a>
+            <% end %>
+        </div>
+    </div>
+    <% end %>
 </div>

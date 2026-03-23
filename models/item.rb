@@ -11,9 +11,42 @@ class Item
     @price = attributes['price']
   end
 
-  def self.all
-    results = Database.query("SELECT * FROM items ORDER BY created_at DESC")
+  def self.all(search: nil, limit: nil, offset: nil)
+    sql = "SELECT * FROM items"
+    params = []
+    
+    if search && !search.empty?
+      sql += " WHERE name LIKE ?"
+      params << "%#{search}%"
+    end
+    
+    sql += " ORDER BY created_at DESC"
+    
+    if limit
+      sql += " LIMIT ?"
+      params << limit
+    end
+    
+    if offset
+      sql += " OFFSET ?"
+      params << offset
+    end
+    
+    results = Database.query(sql, params)
     results.map { |row| new(row) }
+  end
+
+  def self.count(search: nil)
+    sql = "SELECT COUNT(*) as total FROM items"
+    params = []
+    
+    if search && !search.empty?
+      sql += " WHERE name LIKE ?"
+      params << "%#{search}%"
+    end
+    
+    results = Database.query(sql, params)
+    results.first['total']
   end
 
   def self.find(id)

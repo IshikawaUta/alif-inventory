@@ -27,7 +27,18 @@ class App
       redirect_to('/login')
     when '/dashboard'
       protected_route do
-        @items = Item.all
+        @search_query = request.params['q']
+        @current_page = [1, request.params['page'].to_i].max
+        @per_page = 10
+        @offset = (@current_page - 1) * @per_page
+
+        @items = Item.all(search: @search_query, limit: @per_page, offset: @offset)
+        @total_items = Item.count(search: @search_query)
+        @total_pages = (@total_items.to_f / @per_page).ceil
+        
+        # Untuk statistik ringkasan, tetap ambil semua item tanpa limit (atau hitung ulang)
+        @all_items_stats = Item.all
+        
         render_view('dashboard', title: 'Dashboard')
       end
     when '/items/add'
@@ -85,12 +96,22 @@ class App
       end
     when '/transactions/history'
       protected_route do
+        @search_query = request.params['q']
+        @current_page = [1, request.params['page'].to_i].max
+        @per_page = 10
+        @offset = (@current_page - 1) * @per_page
+
         @filters = {
+          search: @search_query,
           year: request.params['year'],
           month: request.params['month'],
           day: request.params['day']
         }
-        @transactions = Transaction.all(@filters)
+        
+        @transactions = Transaction.all(@filters, limit: @per_page, offset: @offset)
+        @total_transactions = Transaction.count_all(@filters)
+        @total_pages = (@total_transactions.to_f / @per_page).ceil
+        
         render_view('history', title: 'Riwayat Transaksi')
       end
     when %r{^/items/delete/(\d+)/?$}
